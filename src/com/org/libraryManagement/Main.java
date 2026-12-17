@@ -78,35 +78,31 @@ public class Main {
     }
 
     private static void seedSampleData(InventoryService inventoryService, PatronService patronService) {
-        Branch centralBranch = new Branch("Central Library", "Downtown");
-        Branch eastsideBranch = new Branch("Eastside Branch", "East End");
+        Branch mainBranch = new Branch("Central Library", "Downtown");
+        inventoryService.addBranch(mainBranch);
 
-        inventoryService.addBranch(centralBranch);
-        inventoryService.addBranch(eastsideBranch);
+        Book book = new Book(
+                "978-0132350884",
+                "Clean Code",
+                List.of("Robert C. Martin"),
+                2008,
+                List.of("Software Engineering", "Programming")
+        );
+        inventoryService.addBook(book);
 
-        Book cleanCode = new Book("978-0132350884", "Clean Code",
-                List.of("Robert C. Martin"), 2008, List.of("Software Engineering", "Programming"));
-        Book effectiveJava = new Book("978-0134685991", "Effective Java",
-                List.of("Joshua Bloch"), 2018, List.of("Java", "Programming"));
-        Book cleanArch = new Book("978-0134494166", "Clean Architecture",
-                List.of("Robert C. Martin"), 2017, List.of("Software Engineering", "Architecture"));
+        BookCopy copy = new BookCopy(book.getIsbn(), mainBranch.getBranchId());
+        inventoryService.addBookCopy(copy);
 
-        inventoryService.addBook(cleanCode);
-        inventoryService.addBook(effectiveJava);
-        inventoryService.addBook(cleanArch);
+        Patron alice = patronService.addPatron("Alice", "alice@example.com", "+91 9876543210");
+        patronService.addPreferredGenre(alice.getId(), "Software Engineering");
+        patronService.addPreferredAuthor(alice.getId(), "Robert C. Martin");
 
-        inventoryService.addBookCopy(new BookCopy(cleanCode.getIsbn(), centralBranch.getBranchId()));
-        inventoryService.addBookCopy(new BookCopy(effectiveJava.getIsbn(), centralBranch.getBranchId()));
-        inventoryService.addBookCopy(new BookCopy(cleanArch.getIsbn(), eastsideBranch.getBranchId()));
-
-        patronService.addPatron("Alice", "alice@example.com", "+91 9876543210");
-        patronService.addPatron("Bob", "bob@example.com", "+91 9123456789");
-        patronService.addPreferredGenre("PAT-01", "Software Engineering");
-        patronService.addPreferredAuthor("PAT-01", "Robert C. Martin");
+        System.out.printf("Seeded branchId=%s, isbn=%s, copyId=%s, patronId=%s%n",
+                mainBranch.getBranchId(), book.getIsbn(), copy.getCopyId(), alice.getId());
     }
 
     private void run() {
-        System.out.printf("Library Management System console started");
+        System.out.println("Library Management System console started");
         boolean running = true;
         while (running) {
             printMainMenu();
@@ -126,11 +122,10 @@ public class Main {
                     default -> System.out.println("Invalid option. Please choose 0-6.");
                 }
             } catch (RuntimeException ex) {
-                System.out.printf("Operation failed: {}", ex.getMessage());
-                System.out.println("Error: " + ex.getMessage());
+                System.out.println("Operation failed: " + ex.getMessage());
             }
         }
-        System.out.printf("Library Management System console stopped");
+        System.out.println("Library Management System console stopped");
     }
 
     private void printMainMenu() {
@@ -177,8 +172,7 @@ public class Main {
                     default -> System.out.println("Invalid option. Please choose 0-9.");
                 }
             } catch (RuntimeException ex) {
-                System.out.printf("Inventory operation failed: {}", ex.getMessage());
-                System.out.println("Error: " + ex.getMessage());
+                System.out.println("Inventory operation failed: " + ex.getMessage());
             }
         }
     }
@@ -204,8 +198,7 @@ public class Main {
                     default -> System.out.println("Invalid option. Please choose 0-3.");
                 }
             } catch (RuntimeException ex) {
-                System.out.printf("Branch operation failed: {}", ex.getMessage());
-                System.out.println("Error: " + ex.getMessage());
+                System.out.println("Branch operation failed: " + ex.getMessage());
             }
         }
     }
@@ -348,7 +341,7 @@ public class Main {
                     default -> System.out.println("Invalid option. Please choose 0-7.");
                 }
             } catch (RuntimeException ex) {
-                System.out.printf("Patron operation failed: {}", ex.getMessage());
+                System.out.println("Patron operation failed: " + ex.getMessage());
                 System.out.println("Error: " + ex.getMessage());
             }
         }
@@ -457,8 +450,7 @@ public class Main {
                     default -> System.out.println("Invalid option. Please choose 0-2.");
                 }
             } catch (RuntimeException ex) {
-                System.out.printf("Lending operation failed: {}", ex.getMessage());
-                System.out.println("Error: " + ex.getMessage());
+                System.out.println("Lending operation failed: " + ex.getMessage());
             }
         }
     }
@@ -496,8 +488,7 @@ public class Main {
                     default -> System.out.println("Invalid option. Please choose 0-2.");
                 }
             } catch (RuntimeException ex) {
-                System.out.printf("Reservation operation failed: {}", ex.getMessage());
-                System.out.println("Error: " + ex.getMessage());
+                System.out.println("Reservation operation failed: " + ex.getMessage());
             }
         }
     }

@@ -43,9 +43,9 @@ public class PatronService {
         boolean removed = patron.removePreferredGenre(normalizedGenre);
         if (removed) {
             patronRepository.save(patron);
-            System.out.printf("Removed preferred genre='{}' for patronId={}", normalizedGenre, patron.getId());
+            System.out.printf("Removed preferred genre='%s' for patronId=%s%n", normalizedGenre, patron.getId());
         } else {
-            System.out.printf("Preferred genre='{}' not found for patronId={}", normalizedGenre, patron.getId());
+            System.out.printf("Preferred genre='%s' not found for patronId=%s%n", normalizedGenre, patron.getId());
         }
     }
 
@@ -55,9 +55,9 @@ public class PatronService {
         boolean removed = patron.removePreferredAuthor(normalizedAuthor);
         if (removed) {
             patronRepository.save(patron);
-            System.out.printf("Removed preferred author='{}' for patronId={}", normalizedAuthor, patron.getId());
+            System.out.printf("Removed preferred author='%s' for patronId=%s%n", normalizedAuthor, patron.getId());
         } else {
-            System.out.printf("Preferred author='{}' not found for patronId={}", normalizedAuthor, patron.getId());
+            System.out.printf("Preferred author='%s' not found for patronId=%s%n", normalizedAuthor, patron.getId());
         }
     }
 
