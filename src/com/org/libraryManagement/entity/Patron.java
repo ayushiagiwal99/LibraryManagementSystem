@@ -2,12 +2,7 @@ package com.org.libraryManagement.entity;
 
 import com.org.libraryManagement.constants.Constants;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 
 public class Patron extends Person {
     private final List<LoanRecord> borrowingHistory;
@@ -34,12 +29,6 @@ public class Patron extends Person {
         preferredGenres.add(normalize(genre, "genre"));
     }
 
-    public void removePreferredGenre(String genre) {
-        if (genre != null) {
-            preferredGenres.remove(genre.trim());
-        }
-    }
-
     public Set<String> getPreferredGenres() {
         return Collections.unmodifiableSet(preferredGenres);
     }
@@ -48,10 +37,20 @@ public class Patron extends Person {
         preferredAuthors.add(normalize(author, "author"));
     }
 
-    public void removePreferredAuthor(String author) {
-        if (author != null) {
-            preferredAuthors.remove(author.trim());
+    public boolean removePreferredGenre(String genre) {
+        if (genre == null || genre.isBlank()) {
+            return false;
         }
+        String target = genre.trim().toLowerCase(Locale.ROOT);
+        return preferredGenres.removeIf(existing -> existing.trim().toLowerCase(Locale.ROOT).equals(target));
+    }
+
+    public boolean removePreferredAuthor(String author) {
+        if (author == null || author.isBlank()) {
+            return false;
+        }
+        String target = author.trim().toLowerCase(Locale.ROOT);
+        return preferredAuthors.removeIf(existing -> existing.trim().toLowerCase(Locale.ROOT).equals(target));
     }
 
     public Set<String> getPreferredAuthors() {
