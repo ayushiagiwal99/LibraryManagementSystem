@@ -121,4 +121,8 @@ public class InventoryService {
         copy.completeTransfer(arrivalStatus);
         copyRepository.save(copy);
     }
+
+    public List<Branch> getAllBranches() {
+        return branchRepository.findAll();
+    }
 }

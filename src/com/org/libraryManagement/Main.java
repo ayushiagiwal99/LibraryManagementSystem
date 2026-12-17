@@ -23,7 +23,6 @@ import java.util.List;
 import java.util.Scanner;
 
 public class Main {
-
     private final Scanner scanner;
     private final InventoryService inventoryService;
     private final PatronService patronService;
@@ -79,8 +78,11 @@ public class Main {
     }
 
     private static void seedSampleData(InventoryService inventoryService, PatronService patronService) {
-        inventoryService.addBranch(new Branch("Central Library", "Downtown"));
-        inventoryService.addBranch(new Branch("Eastside Branch", "East End"));
+        Branch centralBranch = new Branch("Central Library", "Downtown");
+        Branch eastsideBranch = new Branch("Eastside Branch", "East End");
+
+        inventoryService.addBranch(centralBranch);
+        inventoryService.addBranch(eastsideBranch);
 
         Book cleanCode = new Book("978-0132350884", "Clean Code",
                 List.of("Robert C. Martin"), 2008, List.of("Software Engineering", "Programming"));
@@ -93,9 +95,9 @@ public class Main {
         inventoryService.addBook(effectiveJava);
         inventoryService.addBook(cleanArch);
 
-        inventoryService.addBookCopy(new BookCopy(cleanCode.getIsbn(), "BR-01"));
-        inventoryService.addBookCopy(new BookCopy(effectiveJava.getIsbn(), "BR-01"));
-        inventoryService.addBookCopy(new BookCopy(cleanArch.getIsbn(), "BR-02"));
+        inventoryService.addBookCopy(new BookCopy(cleanCode.getIsbn(), centralBranch.getBranchId()));
+        inventoryService.addBookCopy(new BookCopy(effectiveJava.getIsbn(), centralBranch.getBranchId()));
+        inventoryService.addBookCopy(new BookCopy(cleanArch.getIsbn(), eastsideBranch.getBranchId()));
 
         patronService.addPatron("Alice", "alice@example.com", "+91 9876543210");
         patronService.addPatron("Bob", "bob@example.com", "+91 9123456789");
@@ -104,7 +106,7 @@ public class Main {
     }
 
     private void run() {
-        System.out.println("Library Management System console started");
+        System.out.printf("Library Management System console started");
         boolean running = true;
         while (running) {
             printMainMenu();
@@ -112,67 +114,67 @@ public class Main {
             try {
                 switch (choice) {
                     case "1" -> runInventoryMenu();
-                    case "2" -> runPatronMenu();
-                    case "3" -> runLendingMenu();
-                    case "4" -> runReservationMenu();
-                    case "5" -> runRecommendationMenu();
+                    case "2" -> runBranchMenu();
+                    case "3" -> runPatronMenu();
+                    case "4" -> runLendingMenu();
+                    case "5" -> runReservationMenu();
+                    case "6" -> runRecommendationMenu();
                     case "0" -> {
                         running = false;
                         System.out.println("Exiting Library Management System. Goodbye!");
                     }
-                    default -> System.out.println("Invalid option. Please choose 0-5.");
+                    default -> System.out.println("Invalid option. Please choose 0-6.");
                 }
             } catch (RuntimeException ex) {
-                    System.out.printf("Operation failed: {}", ex.getMessage());
+                System.out.printf("Operation failed: {}", ex.getMessage());
                 System.out.println("Error: " + ex.getMessage());
             }
         }
-        System.out.println("Library Management System console stopped");
+        System.out.printf("Library Management System console stopped");
     }
 
     private void printMainMenu() {
         System.out.println("\n=== Library Management System ===");
-        System.out.println("1. Inventory & Branches");
-        System.out.println("2. Patrons");
-        System.out.println("3. Lending (Checkout / Return)");
-        System.out.println("4. Reservations");
-        System.out.println("5. Recommendations");
+        System.out.println("1. Inventory");
+        System.out.println("2. Branches");
+        System.out.println("3. Patrons");
+        System.out.println("4. Lending (Checkout / Return)");
+        System.out.println("5. Reservations");
+        System.out.println("6. Recommendations");
         System.out.println("0. Exit");
     }
 
-    // -------------------- 1. Inventory & Branch Sub-menu --------------------
+    // -------------------- 1. Inventory Sub-menu --------------------
 
     private void runInventoryMenu() {
         boolean back = false;
         while (!back) {
-            System.out.println("\n--- Inventory & Branches ---");
-            System.out.println("1. Add Branch");
-            System.out.println("2. Add Book");
-            System.out.println("3. Update Book Metadata");
-            System.out.println("4. Remove Book");
-            System.out.println("5. Add Book Copy");
-            System.out.println("6. Search Books");
-            System.out.println("7. View Available Copies");
-            System.out.println("8. View Borrowed Copies");
-            System.out.println("9. View Copies at Branch");
-            System.out.println("10. Transfer Copy Between Branches");
+            System.out.println("\n--- Inventory ---");
+            System.out.println("1. Add Book");
+            System.out.println("2. Update Book Metadata");
+            System.out.println("3. Remove Book");
+            System.out.println("4. Add Book Copy");
+            System.out.println("5. Search Books");
+            System.out.println("6. View Available Copies");
+            System.out.println("7. View Borrowed Copies");
+            System.out.println("8. View Copies at Branch");
+            System.out.println("9. Transfer Copy Between Branches");
             System.out.println("0. Back to Main Menu");
 
             String choice = prompt("Select an option");
             try {
                 switch (choice) {
-                    case "1" -> handleAddBranch();
-                    case "2" -> handleAddBook();
-                    case "3" -> handleUpdateBook();
-                    case "4" -> handleRemoveBook();
-                    case "5" -> handleAddBookCopy();
-                    case "6" -> handleSearchBooks();
-                    case "7" -> printCopies(inventoryService.getAvailableCopies(), "Available Copies");
-                    case "8" -> printCopies(inventoryService.getBorrowedCopies(), "Borrowed Copies");
-                    case "9" -> handleViewCopiesAtBranch();
-                    case "10" -> handleTransferCopy();
+                    case "1" -> handleAddBook();
+                    case "2" -> handleUpdateBook();
+                    case "3" -> handleRemoveBook();
+                    case "4" -> handleAddBookCopy();
+                    case "5" -> handleSearchBooks();
+                    case "6" -> printCopies(inventoryService.getAvailableCopies(), "Available Copies");
+                    case "7" -> printCopies(inventoryService.getBorrowedCopies(), "Borrowed Copies");
+                    case "8" -> handleViewCopiesAtBranch();
+                    case "9" -> handleTransferCopy();
                     case "0" -> back = true;
-                    default -> System.out.println("Invalid option. Please choose 0-10.");
+                    default -> System.out.println("Invalid option. Please choose 0-9.");
                 }
             } catch (RuntimeException ex) {
                 System.out.printf("Inventory operation failed: {}", ex.getMessage());
@@ -181,11 +183,51 @@ public class Main {
         }
     }
 
+    // -------------------- 2. Branch Sub-menu --------------------
+
+    private void runBranchMenu() {
+        boolean back = false;
+        while (!back) {
+            System.out.println("\n--- Branches ---");
+            System.out.println("1. Add Branch");
+            System.out.println("2. View Branches");
+            System.out.println("3. View Copies at Branch");
+            System.out.println("0. Back to Main Menu");
+
+            String choice = prompt("Select an option");
+            try {
+                switch (choice) {
+                    case "1" -> handleAddBranch();
+                    case "2" -> handleViewBranches();
+                    case "3" -> handleViewCopiesAtBranch();
+                    case "0" -> back = true;
+                    default -> System.out.println("Invalid option. Please choose 0-3.");
+                }
+            } catch (RuntimeException ex) {
+                System.out.printf("Branch operation failed: {}", ex.getMessage());
+                System.out.println("Error: " + ex.getMessage());
+            }
+        }
+    }
+
     private void handleAddBranch() {
         String name = prompt("Branch Name");
         String location = prompt("Location");
-        inventoryService.addBranch(new Branch(name, location));
-        System.out.println("Branch added successfully.");
+        Branch branch = new Branch(name, location);
+        inventoryService.addBranch(branch);
+        System.out.println("Branch added successfully. Generated ID: " + branch.getBranchId());
+    }
+
+    private void handleViewBranches() {
+        List<Branch> branches = inventoryService.getAllBranches();
+        System.out.println("\nBranches:");
+        if (branches.isEmpty()) {
+            System.out.println(" (none)");
+            return;
+        }
+        branches.forEach(branch -> System.out.println(" - ID: " + branch.getBranchId()
+                + " | Name: " + branch.getName()
+                + " | Location: " + branch.getAddress()));
     }
 
     private void handleAddBook() {
@@ -216,8 +258,9 @@ public class Main {
     private void handleAddBookCopy() {
         String isbn = prompt("Book ISBN");
         String branchId = prompt("Branch ID");
-        inventoryService.addBookCopy(new BookCopy(isbn, branchId));
-        System.out.println("Book copy added successfully.");
+        BookCopy copy = new BookCopy(isbn, branchId);
+        inventoryService.addBookCopy(copy);
+        System.out.println("Book copy added successfully. Generated Copy ID: " + copy.getCopyId());
     }
 
     private void handleSearchBooks() {
@@ -276,7 +319,7 @@ public class Main {
                 + " | Status: " + copy.getStatus()));
     }
 
-    // -------------------- 2. Patron Sub-menu --------------------
+    // -------------------- 3. Patron Sub-menu --------------------
 
     private void runPatronMenu() {
         boolean back = false;
@@ -385,7 +428,7 @@ public class Main {
         patrons.forEach(p -> System.out.println(" - " + p));
     }
 
-    // -------------------- 3. Lending Sub-menu --------------------
+    // -------------------- 4. Lending Sub-menu --------------------
 
     private void runLendingMenu() {
         boolean back = false;
@@ -420,7 +463,7 @@ public class Main {
         }
     }
 
-    // -------------------- 4. Reservation Sub-menu --------------------
+    // -------------------- 5. Reservation Sub-menu --------------------
 
     private void runReservationMenu() {
         boolean back = false;
@@ -459,7 +502,7 @@ public class Main {
         }
     }
 
-    // -------------------- 5. Recommendation Sub-menu --------------------
+    // -------------------- 6. Recommendation Sub-menu --------------------
 
     private void runRecommendationMenu() {
         String patronId = prompt("Patron ID");
